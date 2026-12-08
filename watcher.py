@@ -5,7 +5,7 @@ from bs4 import BeautifulSoup
 
 # --- CONFIGURE YOUR TARGET HERE ---
 TARGET_URL = "https://www.amazon.com/dp/B08HGTPCTW"
-CSS_SELECTOR = ".a-price"  # Right-click the price/status on the page -> Inspect -> Right-click element -> Copy -> Copy selector
+CSS_SELECTOR = ".a-price"  # Fallback selector if whole/fraction spans aren't found
 ITEM_NAME = "Funko Pop! Joseph Joestar with Iggy"
 # ----------------------------------
 
@@ -17,7 +17,9 @@ HEADERS = {
         "Mozilla/5.0 (Windows NT 10.0; Win64; x64) "
         "AppleWebKit/537.36 (KHTML, like Gecko) "
         "Chrome/131.0.0.0 Safari/537.36"
-    )
+    ),
+    "Accept-Language": "en-US,en;q=0.9",
+    "Accept": "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8",
 }
 
 
@@ -51,20 +53,40 @@ def send_discord_alert(old_val: str, new_val: str) -> None:
     res.raise_for_status()
 
 
+def extract_price(soup: BeautifulSoup) -> str | None:
+    whole_el = soup.select_one(".a-price-whole")
+    frac_el = soup.select_one(".a-price-fraction")
+    symbol_el = soup.select_one(".a-price-symbol")
+
+    if whole_el:
+        whole_text = "".join(whole_el.find_all(string=True, recursive=False)).strip().rstrip(".")
+        frac_text = frac_el.get_text(strip=True) if frac_el else "00"
+        symbol_text = symbol_el.get_text(strip=True) if symbol_el else ""
+        if whole_text:
+            return f"{symbol_text} {whole_text}.{frac_text}".strip()
+
+    fallback = soup.select_one(CSS_SELECTOR)
+    if fallback:
+        return " ".join(fallback.get_text(strip=True).split())
+
+    return None
+
+
 def main() -> None:
     response = requests.get(TARGET_URL, headers=HEADERS, timeout=20)
     response.raise_for_status()
 
     soup = BeautifulSoup(response.text, "html.parser")
-    element = soup.select_one(CSS_SELECTOR)
+    title_el = soup.find("title")
+    page_title = title_el.get_text(strip=True) if title_el else "Unknown Title"
+    print(f"Status: {response.status_code} | Title: '{page_title}'")
 
-    if not element:
-        print(f"Selector '{CSS_SELECTOR}' not found on page.")
+    current_value = extract_price(soup)
+    if not current_value:
+        print(f"Price not found using whole/fraction spans or selector '{CSS_SELECTOR}'.")
         return
 
-    current_value = " ".join(element.get_text(strip=True).split())
     previous_value = load_state()
-
     print(f"Previous: '{previous_value}' | Current: '{current_value}'")
 
     if current_value != previous_value:
