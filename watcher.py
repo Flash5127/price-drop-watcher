@@ -79,7 +79,10 @@ def main() -> None:
     soup = BeautifulSoup(response.text, "html.parser")
     title_el = soup.find("title")
     page_title = title_el.get_text(strip=True) if title_el else "Unknown Title"
-    print(f"Status: {response.status_code} | Title: '{page_title}'")
+    snippet = " ".join(response.text.split())[:500]
+
+    print(f"Status: {response.status_code} | URL: {response.url} | Title: '{page_title}'")
+    print(f"HTML snippet: {snippet}")
 
     current_value = extract_price(soup)
     if not current_value:
