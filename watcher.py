@@ -4,9 +4,9 @@ import requests
 from bs4 import BeautifulSoup
 
 # --- CONFIGURE YOUR TARGET HERE ---
-TARGET_URL = "[https://www.amazon.com/dp/B08HGTPCTW](https://www.amazon.com/dp/B08HGTPCTW)"
-CSS_SELECTOR = ".price"  # Right-click the price/status on the page -> Inspect -> Right-click element -> Copy -> Copy selector
-ITEM_NAME = "Target Item"
+TARGET_URL = "https://www.amazon.com/dp/B08HGTPCTW"
+CSS_SELECTOR = ".a-price"  # Right-click the price/status on the page -> Inspect -> Right-click element -> Copy -> Copy selector
+ITEM_NAME = "Funko Pop! Joseph Joestar with Iggy"
 # ----------------------------------
 
 WEBHOOK_URL = os.environ["DISCORD_WEBHOOK"]
