@@ -4,7 +4,7 @@ import requests
 from bs4 import BeautifulSoup
 
 # --- CONFIGURE YOUR TARGET HERE ---
-TARGET_URL = "https://example.com/product-page"
+TARGET_URL = "[https://www.amazon.com/dp/B08HGTPCTW](https://www.amazon.com/dp/B08HGTPCTW)"
 CSS_SELECTOR = ".price"  # Right-click the price/status on the page -> Inspect -> Right-click element -> Copy -> Copy selector
 ITEM_NAME = "Target Item"
 # ----------------------------------
